@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Review Employee</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+<h2>Review Employee</h2>
+<input id="tempCode" placeholder="Enter TempCode (e.g. TMP-ABC123)" />
+
+<div style="margin-top: 10px;">
+  <button 
+    hx-post="/api/admin/sendForVerification/" 
+    hx-vals='{"tempCode": document.getElementById("tempCode").value}' 
+    hx-target="#result">
+    Send for Verification
+  </button>
+
+  <button 
+    hx-post="/api/admin/validate/" 
+    hx-vals='{"tempCode": document.getElementById("tempCode").value}' 
+    hx-target="#result">
+    Validate & Onboard
+  </button>
+
+  <button 
+    hx-post="/api/admin/reject/" 
+    hx-vals='{"tempCode": document.getElementById("tempCode").value}' 
+    hx-target="#result">
+    Reject
+  </button>
+</div>
+
+<pre id="result"></pre>
+</body>
+</html>

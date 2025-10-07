@@ -2,30 +2,30 @@ package com.firstconnect.ems.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.UUID;
+import java.nio.file.StandardCopyOption;
 
 @Service
 public class StorageService {
-    private final Path root;
 
-    public StorageService(@Value("${file.storage-root:./uploads}") String rootDir) throws IOException {
-        this.root = Paths.get(rootDir).toAbsolutePath().normalize();
-        Files.createDirectories(this.root);
-    }
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
-    public String store(MultipartFile file, String folder) throws IOException {
-        if (file == null || file.isEmpty()) return null;
-        Path dir = root.resolve(folder);
-        Files.createDirectories(dir);
-        String filename = UUID.randomUUID() + "-" + file.getOriginalFilename();
-        Path target = dir.resolve(filename);
-        file.transferTo(target.toFile());
-        return target.toString();
+    public String storeFile(MultipartFile file) throws IOException {
+        Path directory = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Files.createDirectories(directory);
+
+        String fileName = StringUtils.cleanPath(file.getOriginalFilename());
+        Path target = directory.resolve(fileName);
+        Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+
+        return fileName;
     }
 }
+

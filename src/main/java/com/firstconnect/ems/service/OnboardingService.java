@@ -53,17 +53,16 @@ public class OnboardingService {
         p.setFathersName(form.getFathersName());
         p.setHighestQualification(form.getHighestQualification());
         p.setDrivingLicenseNumber(form.getDrivingLicenseNumber());
+        
+        p.setAadharFrontPath(storageService.storeFile(aadharFront));
+        p.setAadharBackPath(storageService.storeFile(aadharBack));
+        p.setPhotoPath(storageService.storeFile(photo));
+        p.setCancelledChequePath(storageService.storeFile(cancelledCheque));
+        p.setEducationCertPath(storageService.storeFile(educationCert));
+        p.setPanCardPath(storageService.storeFile(panCard));
+        p.setDrivingLicensePath(storageService.storeFile(drivingLicense));
 
-        String folder = "temp-" + tempCode;
-        p.setAadharFrontPath(storageService.store(aadharFront, folder));
-        p.setAadharBackPath(storageService.store(aadharBack, folder));
-        p.setPhotoPath(storageService.store(photo, folder));
-        p.setCancelledChequePath(storageService.store(cancelledCheque, folder));
-        p.setEducationCertPath(storageService.store(educationCert, folder));
-        p.setPanCardPath(storageService.store(panCard, folder));
-        p.setDrivingLicensePath(storageService.store(drivingLicense, folder));
-
-        invite.setStatus(InviteStatus.COMPLETED);
+        //invite.setStatus(InviteStatus.COMPLETED);
         return personRepository.save(p);
     }
 }

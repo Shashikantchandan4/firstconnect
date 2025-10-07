@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="details">
+  <h3 th:text="'Invite: ' + ${invite.name}"></h3>
+  <p>Email: <span th:text="${invite.email}"></span></p>
+  <p>Mobile: <span th:text="${invite.mobile}"></span></p>
+  <p>Project: <span th:text="${invite.project.code}"></span></p>
+  <p>Status: <span th:text="${invite.status}"></span></p>
+
+  <div style="margin-top:15px;">
+	<button th:attr="hx-post=@{/api/admin/invites/send(tempCode=${invite.tempCode})}"
+	        hx-target="#details"
+	        hx-swap="innerHTML">
+	  Resend Invite
+	</button>
+	<button th:attr="hx-post=@{/api/admin/invites/cancel(tempCode=${invite.tempCode})}"
+		        hx-target="#details"
+		        hx-swap="innerHTML">
+	  Cancel Invite
+	</button>
+  </div>
+</th:block>
+
+<th:block th:fragment="notfound">
+  <p style="color:red;">Invite not found!</p>
+</th:block>
+
+</body>
+</html>

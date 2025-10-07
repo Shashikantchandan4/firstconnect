@@ -4,6 +4,8 @@ import com.firstconnect.ems.domain.PersonType;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Person {
@@ -47,4 +49,10 @@ public class Person {
 
     @Column(unique = true)
     private String tempCode;
+    
+    @Column(nullable = false)
+    private String status; // FORM_SUBMITTED, VERIFIED, ONBOARDED
+    @OneToMany(mappedBy = "person", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Document> documents = new ArrayList<>();
+
 }

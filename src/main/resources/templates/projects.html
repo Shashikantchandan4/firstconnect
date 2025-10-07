@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Manage Projects</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+<h2>Create Project</h2>
+
+<form onsubmit="return submitProjectForm(this)">
+  <input type="text" name="code" placeholder="Project Code" required /><br><br>
+  <input type="text" name="name" placeholder="Project Name" required /><br><br>
+  <input type="text" name="description" placeholder="Description" /><br><br>
+  <button type="submit">Create Project</button>
+</form>
+
+<div id="createResult" style="margin-top:10px; color: green;"></div>
+
+<hr/>
+
+<h2>Existing Projects</h2>
+<div id="projectList"
+     hx-get="/api/projects"
+     hx-trigger="load"
+     hx-target="#projectList"
+     hx-swap="innerHTML">
+  <!-- Projects will be loaded here -->
+</div>
+
+<script>
+  function submitProjectForm(form) {
+    const data = {
+      code: form.code.value,
+      name: form.name.value,
+      description: form.description.value
+    };
+
+    fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById("createResult").innerText = 
+        "✅ Project Created: " + d.code + " - " + d.name;
+      // Optionally refresh project list
+      htmx.ajax('GET', '/api/projects', { target: '#projectList', swap: 'innerHTML' });
+    })
+    .catch(e => document.getElementById("createResult").innerText = "❌ Error: " + e);
+    return false;
+  }
+</script>
+
+</body>
+</html>

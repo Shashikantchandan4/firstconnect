@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="rows">
+  <tr th:each="i : ${invites}">
+    <td th:text="${i.name}">Name</td>
+    <td th:text="${i.email}">Email</td>
+    <td th:text="${i.mobile}">Mobile</td>
+    <td th:text="${i.project.code}">Project</td>
+    <td th:text="${i.status}">Status</td>
+    <td>
+		<button th:attr="hx-get=@{/api/admin/invites/{code}(code=${i.tempCode})}"
+		        hx-target="#details"
+		        hx-swap="innerHTML">
+		  Review
+		</button>
+    </td>
+  </tr>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Invites & Candidates</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+<h2>Send Invites</h2>
+
+<!-- Single Invite -->
+<form hx-post="/api/invites" hx-trigger="submit" hx-target="#inviteResult">
+  <input name="name" placeholder="Name" required />
+  <input name="email" placeholder="Email" required />
+  <input name="mobile" placeholder="Mobile" required />
+  <input name="employmentCity" placeholder="City" />
+  <input name="employmentState" placeholder="State" />
+  <input name="designation" placeholder="Designation" />
+  <select name="projectCode" id="projectSelect" required
+          hx-get="/admin/project-options"
+          hx-trigger="load"
+          hx-target="#projectSelect"
+          hx-swap="innerHTML">
+    <option value="">-- Select Project --</option>
+  </select>
+  <button type="submit">Add Invite</button>
+</form>
+<pre id="inviteResult"></pre>
+
+<!-- Bulk Upload -->
+<h2>Bulk Invites</h2>
+<form hx-post="/api/invites/bulk" hx-encoding="multipart/form-data" hx-target="#bulkResult">
+  <input type="file" name="file" accept=".csv" required />
+  <button type="submit">Upload CSV</button>
+</form>
+<pre id="bulkResult"></pre>
+
+<hr/>
+<button hx-get="/api/admin/invites"
+        hx-target="#personTable"
+        hx-swap="innerHTML">
+  Refresh Candidate List
+</button>
+
+<!-- Candidate List + Review -->
+<h2>Candidates</h2>
+
+<!-- Status Filters -->
+<div>
+  <!-- Invite buttons -->
+  <button hx-get="/api/admin/invites"
+          hx-target="#personTable"
+          hx-swap="innerHTML">All Invites</button>
+  <button hx-get="/api/admin/invites/status/PENDING"
+          hx-target="#personTable"
+          hx-swap="innerHTML">Pending</button>
+  <button hx-get="/api/admin/invites/status/SENT"
+          hx-target="#personTable"
+          hx-swap="innerHTML">Sent</button>
+
+  <!-- Person buttons -->
+  <button hx-get="/api/admin/persons"
+          hx-target="#personTable"
+          hx-swap="innerHTML">All Candidates</button>
+  <button hx-get="/api/admin/persons/status/FORM_SUBMITTED"
+          hx-target="#personTable"
+          hx-swap="innerHTML">Form Submitted</button>
+  <button hx-get="/api/admin/persons/status/VERIFIED"
+          hx-target="#personTable"
+          hx-swap="innerHTML">Verified</button>
+  <button hx-get="/api/admin/persons/status/ONBOARDED"
+          hx-target="#personTable"
+          hx-swap="innerHTML">Onboarded</button>
+</div>
+
+<div style="display: flex; gap: 20px; margin-top: 15px;">
+  <!-- Candidate Table -->
+  <div style="flex: 1;">
+    <table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%;">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Project</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="personTable">
+        <!-- Rows loaded via htmx -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Candidate Details Panel -->
+  <div style="flex: 1; border: 1px solid #ccc; padding: 10px;" id="details">
+    <h3>Candidate details will appear here</h3>
+  </div>
+</div>
+
+</body>
+</html>

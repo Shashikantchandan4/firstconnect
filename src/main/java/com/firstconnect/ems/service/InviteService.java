@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class InviteService {
@@ -40,11 +42,31 @@ public class InviteService {
                 .designation(req.getDesignation())
                 .project(project)
                 .tempCode(codeGenerator.generate())
-                .status(InviteStatus.SENT)
+                .status(InviteStatus.PENDING)
                 .createdAt(Instant.now())
                 .updatedAt(Instant.now())
                 .build();
 
         return inviteRepository.save(invite);
     }
+    @Transactional
+    public List<Invite> listInvites() {
+        return inviteRepository.findAll();
+    }
+    
+    public List<Invite> findAllById(List<Long> ids) {
+        List<Invite> invites = inviteRepository.findAllById(ids);        
+        return invites;
+    }
+    public List<Invite> getInvitesByStatus(String status) {
+        InviteStatus enumStatus = InviteStatus.valueOf(status.toUpperCase()); // convert string → enum
+        return inviteRepository.findByStatus(enumStatus);
+    }
+    public Optional<Invite> getByTempCode(String tempCode) {
+        return inviteRepository.findByTempCode(tempCode);
+    }
+    public Invite save(Invite invite) {
+        return inviteRepository.save(invite);
+    }
+
 }

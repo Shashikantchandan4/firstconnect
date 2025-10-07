@@ -28,7 +28,7 @@ public class InviteController {
     @PostMapping
     public ResponseEntity<Invite> create(@Valid @RequestBody InviteRequest req){
         Invite invite = service.createInvite(req);
-        notificationService.sendInvite(invite.getEmail(), invite.getMobile(), invite.getTempCode());
+        notificationService.sendInvite(invite);
         return ResponseEntity.ok(invite);
     }
 
@@ -52,9 +52,15 @@ public class InviteController {
                 req.setProjectCode(record.get("projectCode"));
                 Invite invite = service.createInvite(req);
                 invites.add(invite);
-                notificationService.sendInvite(invite.getEmail(), invite.getMobile(), invite.getTempCode());
+                //notificationService.sendInvite(invite);
             }
         }
+        return ResponseEntity.ok(invites);
+    }
+    @PostMapping("/sendSelected")
+    public ResponseEntity<List<Invite>> sendSelected(@RequestParam List<Long> ids) {
+        List<Invite> invites = service.findAllById(ids);
+        invites.forEach(notificationService::sendInvite);
         return ResponseEntity.ok(invites);
     }
 }

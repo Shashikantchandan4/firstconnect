@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Employee Onboarding</title>
+</head>
+<body>
+  <h2>Employee Onboarding Form</h2>
+
+  <form id="onboardingForm" enctype="multipart/form-data">
+    <label>Name:</label><br>
+    <input type="text" name="name"><br><br>
+
+    <label>Email:</label><br>
+    <input type="email" name="email"><br><br>
+
+    <label>Mobile:</label><br>
+    <input type="text" name="mobile"><br><br>
+
+    <label>Date of Birth:</label><br>
+    <input type="date" name="dateOfBirth"><br><br>
+
+    <label>Address:</label><br>
+    <textarea name="address"></textarea><br><br>
+
+    <label>Aadhar Number:</label><br>
+    <input type="text" name="aadharNumber"><br><br>
+
+    <label>PAN Number:</label><br>
+    <input type="text" name="panNumber"><br><br>
+
+    <label>Photo:</label><br>
+    <input type="file" name="photo"><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+    const form = document.getElementById("onboardingForm");
+    const urlParams = new URLSearchParams(window.location.search);
+    const tempCode = urlParams.get("tempCode");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!tempCode) {
+        document.getElementById("result").innerText = "❌ TempCode missing from URL";
+        return;
+      }
+
+      // Build the JSON payload
+      const formJson = {
+        name: form.name.value,
+        email: form.email.value,
+        mobile: form.mobile.value,
+        dateOfBirth: form.dateOfBirth.value,
+        address: form.address.value,
+        employmentCity: "Bangalore",
+        employmentState: "Karnataka",
+        aadharNumber: form.aadharNumber.value,
+        panNumber: form.panNumber.value
+      };
+
+      let response;
+
+      // ✅ Check if any file is selected
+      const hasFile = form.photo.files.length > 0;
+
+      if (hasFile) {
+        // --- Multipart Mode ---
+        const fd = new FormData();
+        fd.append("form", new Blob([JSON.stringify(formJson)], { type: "application/json" }));
+
+        if (form.photo.files[0]) {
+          fd.append("photo", form.photo.files[0]);
+        }
+
+        response = await fetch("http://localhost:8080/api/forms/" + tempCode, {
+          method: "POST",
+          body: fd
+        });
+
+      } else {
+        // --- JSON Only Mode ---
+        response = await fetch("http://localhost:8080/api/forms/json/" + tempCode, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formJson)
+        });
+      }
+
+      if (response.ok) {
+        const result = await response.json();
+        document.getElementById("result").innerText =
+          "✅ Form submitted successfully:\n" + JSON.stringify(result, null, 2);
+      } else {
+        const err = await response.text();
+        document.getElementById("result").innerText =
+          "❌ Error: " + response.status + " " + err;
+      }
+    });
+  </script>
+
+</body>
+</html>

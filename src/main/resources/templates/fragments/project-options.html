@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <th:block th:fragment="options">
+    <option th:each="proj : ${projects}"
+            th:value="${proj.code}"
+            th:text="${proj.code + ' - ' + proj.name}">
+    </option>
+  </th:block>
+</body>
+</html>
